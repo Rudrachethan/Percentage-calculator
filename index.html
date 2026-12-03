@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Percentage Calculator</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#14231c; --muted:#5b6b63; --line:#d5dfd9;
+  --accent:#0b7a53; --accent-soft:#dff2e9; --warn:#a4400f; --warn-soft:#fbe9dc; --bar:#d9e5de;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1713; --surface:#18231d; --ink:#e8f1ec; --muted:#9db0a6; --line:#2b3b32;
+    --accent:#4fd19a; --accent-soft:#1d3a2d; --warn:#f0a070; --warn-soft:#3a2518; --bar:#25362d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1713; --surface:#18231d; --ink:#e8f1ec; --muted:#9db0a6; --line:#2b3b32;
+  --accent:#4fd19a; --accent-soft:#1d3a2d; --warn:#f0a070; --warn-soft:#3a2518; --bar:#25362d;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.9rem;margin:8px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 20px;font-family:system-ui,sans-serif;font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-family:system-ui,sans-serif;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.hint{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);margin-top:6px}
+input,textarea{width:100%;font:inherit;font-size:1.15rem;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:84px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.chip{font-family:system-ui,sans-serif;font-size:.85rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.chip:hover{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr;gap:14px}
+.res{padding:14px 0;border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.amt{font-size:1.05rem}
+.pct{font-size:1.7rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--bar);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .25s}
+.steps{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+.steps b{color:var(--ink)}
+.sum{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-family:system-ui,sans-serif;font-size:.95rem;margin-top:6px}
+.sum div{display:flex;justify-content:space-between;padding:2px 0}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-family:system-ui,sans-serif;font-size:.9rem;margin-bottom:12px}
+.empty{color:var(--muted);font-family:system-ui,sans-serif;text-align:center;padding:14px 0}
+h2{font-size:1.15rem;margin:0 0 8px}
+.how{font-family:system-ui,sans-serif;font-size:.92rem}
+.how code{background:var(--accent-soft);padding:2px 6px;border-radius:6px}
+.how ul{padding-left:18px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Percentage Calculator</h1>
+  <p class="sub">Type all your amounts at once. See each one as a % of the total, with the working shown.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="total">Total amount (out of)</label>
+        <input id="total" type="text" inputmode="decimal" value="200" autocomplete="off">
+      </div>
+      <div>
+        <label for="amts">Your amounts</label>
+        <textarea id="amts" placeholder="28, 34, 87">28, 34, 87</textarea>
+        <div class="hint">Separate with a comma, space or new line. You can add Rs or ₹ — it is ignored.</div>
+        <div class="chips">
+          <button class="chip" data-t="500" data-a="125, 50, 75, 250">Try: 125, 50, 75, 250 of 500</button>
+          <button class="chip" data-t="1000" data-a="10, 250, 400">Try: 10, 250, 400 of 1000</button>
+          <button class="chip" data-t="200" data-a="28, 34, 87">Try: 28, 34, 87 of 200</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="out" aria-live="polite"></div>
+
+  <div class="card how">
+    <h2>How it works</h2>
+    <div><code>Percentage = (Amount ÷ Total) × 100</code></div>
+    <ul>
+      <li>Total 100? The amount is already the percentage.</li>
+      <li>Total 200? Half the amount is the percentage (87 → 43.5%).</li>
+      <li>Total 500? Double the amount, then divide by 10 (125 → 25%).</li>
+      <li>Total 1000? Divide the amount by 10 (250 → 25%).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+var totalEl=document.getElementById('total'),amtsEl=document.getElementById('amts'),out=document.getElementById('out');
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function parseNums(s){
+  var m=String(s).replace(/rs\.?|₹/gi,' ').match(/\d+(?:\.\d+)?/g);
+  return m?m.map(Number):[];
+}
+function render(){
+  var total=parseNums(totalEl.value)[0], nums=parseNums(amtsEl.value), h='';
+  if(!total){out.innerHTML='<div class="empty">Enter a total greater than 0.</div>';return}
+  if(!nums.length){out.innerHTML='<div class="empty">Type one or more amounts to see their percentages.</div>';return}
+  var sum=nums.reduce(function(a,b){return a+b},0);
+  if(sum>total){h+='<div class="warn">Your amounts add up to ₹'+fmt(sum)+', which is more than the total ₹'+fmt(total)+'. Check the numbers.</div>'}
+  nums.forEach(function(n){
+    var r=n/total, p=r*100;
+    h+='<div class="res"><div class="top"><span class="amt">₹'+fmt(n)+' out of ₹'+fmt(total)+'</span><span class="pct">'+fmt(p)+'%</span></div>'
+      +'<div class="bar"><i style="width:'+Math.min(p,100)+'%"></i></div>'
+      +'<div class="steps">'+fmt(n)+' ÷ '+fmt(total)+' = '+(Math.round(r*10000)/10000)+' &nbsp;→&nbsp; × 100 = <b>'+fmt(p)+'%</b></div></div>';
+  });
+  var sp=sum/total*100, left=total-sum;
+  h+='<div class="sum"><div><span>All amounts together</span><b>₹'+fmt(sum)+' = '+fmt(sp)+'%</b></div>'
+    +'<div><span>Remaining</span><b>₹'+fmt(left)+' = '+fmt(100-sp)+'%</b></div></div>';
+  out.innerHTML=h;
+}
+totalEl.addEventListener('input',render);amtsEl.addEventListener('input',render);
+document.querySelectorAll('.chip').forEach(function(b){
+  b.addEventListener('click',function(){totalEl.value=b.dataset.t;amtsEl.value=b.dataset.a;render()});
+});
+render();
+</script>
+</body>
+</html>
